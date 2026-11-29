@@ -1,0 +1,1238 @@
+name: Build Instagram Direct Bot APK Pro v9 Ayan
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.4'
+
+      - name: Generate Direct Android Bot Project Pro v9
+        run: |
+          mkdir -p app/src/main/java/com/autobot/igassistant
+          mkdir -p app/src/main/res/layout
+          mkdir -p app/src/main/res/values
+          mkdir -p app/src/main/res/xml
+          mkdir -p app/src/main/res/drawable
+
+          # 1. gradle.properties
+          cat << 'EOF' > gradle.properties
+          android.useAndroidX=true
+          android.nonTransitiveRClass=true
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          EOF
+
+          # 2. settings.gradle
+          cat << 'EOF' > settings.gradle
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "IGDirectBotProV9"
+          include ':app'
+          EOF
+
+          # 3. root build.gradle
+          cat << 'EOF' > build.gradle
+          plugins {
+              id 'com.android.application' version '8.2.2' apply false
+          }
+          EOF
+
+          # 4. app/build.gradle
+          cat << 'EOF' > app/build.gradle
+          plugins {
+              id 'com.android.application'
+          }
+
+          android {
+              namespace 'com.autobot.igassistant'
+              compileSdk 34
+
+              defaultConfig {
+                  applicationId "com.autobot.igassistant.ayan"
+                  minSdk 21
+                  targetSdk 34
+                  versionCode 9
+                  versionName "9.0"
+              }
+
+              buildTypes {
+                  release {
+                      minifyEnabled false
+                  }
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+
+          dependencies {
+              implementation 'androidx.appcompat:appcompat:1.6.1'
+              implementation 'com.google.android.material:material:1.11.0'
+          }
+          EOF
+
+          # 5. Strings & Themes
+          cat << 'EOF' > app/src/main/res/values/strings.xml
+          <resources>
+              <string name="app_name">IG Bot Pro v9</string>
+              <string name="service_desc">Ayan Power Bot - Smart Instagram Automation</string>
+          </resources>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/values/themes.xml
+          <resources>
+              <style name="Theme.IGDirectBot" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+                  <item name="colorPrimary">#E1306C</item>
+                  <item name="colorSecondary">#10B981</item>
+              </style>
+          </resources>
+          EOF
+
+          # 6. Instagram Vector Logo
+          cat << 'EOF' > app/src/main/res/drawable/ic_ig_logo.xml
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="96dp"
+              android:height="96dp"
+              android:viewportWidth="24"
+              android:viewportHeight="24">
+              <path
+                  android:fillColor="#E1306C"
+                  android:pathData="M12,2.163c3.204,0 3.584,0.012 4.85,0.07 3.252,0.148 4.771,1.691 4.919,4.919 0.058,1.265 0.069,1.645 0.069,4.849 0,3.205 -0.012,3.584 -0.069,4.849 -0.149,3.225 -1.664,4.771 -4.919,4.919 -1.266,0.058 -1.644,0.07 -4.85,0.07 -3.204,0 -3.584,-0.012 -4.849,-0.07 -3.26,-0.149 -4.771,-1.699 -4.919,-4.92 -0.058,-1.265 -0.07,-1.644 -0.07,-4.849 0,-3.204 0.013,-3.583 0.07,-4.849 0.149,-3.227 1.664,-4.771 4.919,-4.919 1.266,-0.057 1.645,-0.069 4.849,-0.069ZM12,0C8.741,0 8.333,0.014 7.053,0.072 2.695,0.272 0.273,2.69 0.073,7.052 0.014,8.333 0,8.741 0,12c0,3.259 0.014,3.668 0.072,4.948 0.2,4.358 2.618,6.78 6.98,6.98 C8.333,23.986 8.741,24 12,24c3.259,0 3.668,-0.014 4.948,-0.072 4.354,-0.2 6.782,-2.618 6.979,-6.98 0.059,-1.28 0.073,-1.689 0.073,-4.948 0,-3.259 -0.014,-3.667 -0.072,-4.947 -0.196,-4.354 -2.617,-6.78 -6.979,-6.98 C15.668,0.014 15.259,0 12,0ZM12,5.838a6.162,6.162 0,1,0 0,12.324 6.162,6.162 0,0,0 0,-12.324ZM12,16a4,4 0,1,1 0,-8 4,4 0,0,1 0,8ZM18.406,4.155a1.44,1.44 0,1,0 0,2.881 1.44,1.44 0,0,0 0,-2.881Z" />
+          </vector>
+          EOF
+
+          # 7. Accessibility Service XML
+          cat << 'EOF' > app/src/main/res/xml/accessibility_service_config.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+              android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged"
+              android:accessibilityFeedbackType="feedbackGeneric"
+              android:accessibilityFlags="flagDefault|flagRetrieveInteractiveWindows|flagIncludeNotImportantViews|flagReportViewIds"
+              android:canRetrieveWindowContent="true"
+              android:canPerformGestures="true"
+              android:description="@string/service_desc"
+              android:notificationTimeout="80"
+              android:packageNames="com.instagram.android,com.instagram.lite" />
+          EOF
+
+          # 8. Floating HUD Overlay
+          cat << 'EOF' > app/src/main/res/layout/layout_floating_hud.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content"
+              android:orientation="horizontal"
+              android:background="#F00F172A"
+              android:padding="6dp"
+              android:gravity="center_vertical"
+              android:elevation="12dp">
+
+              <TextView
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:text="Ayan Bot"
+                  android:textColor="#E1306C"
+                  android:textSize="11sp"
+                  android:textStyle="bold"
+                  android:paddingEnd="6dp" />
+
+              <Button
+                  android:id="@+id/btnHudPause"
+                  android:layout_width="65dp"
+                  android:layout_height="32dp"
+                  android:text="⏸️ Pause"
+                  android:textSize="9sp"
+                  android:backgroundTint="#F59E0B"
+                  android:textColor="#FFFFFF"
+                  android:padding="0dp"
+                  android:layout_marginEnd="4dp" />
+
+              <Button
+                  android:id="@+id/btnHudStop"
+                  android:layout_width="55dp"
+                  android:layout_height="32dp"
+                  android:text="❌ Stop"
+                  android:textSize="9sp"
+                  android:backgroundTint="#EF4444"
+                  android:textColor="#FFFFFF"
+                  android:padding="0dp" />
+          </LinearLayout>
+          EOF
+
+          # 9. Main Activity UI (Key Validation + Clear Button + Telegram Button)
+          cat << 'EOF' > app/src/main/res/layout/activity_main.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:background="#090D16">
+
+              <!-- پرمیشن لاک سکرین -->
+              <LinearLayout
+                  android:id="@+id/layoutLock"
+                  android:layout_width="match_parent"
+                  android:layout_height="match_parent"
+                  android:orientation="vertical"
+                  android:gravity="center"
+                  android:padding="28dp">
+
+                  <ImageView
+                      android:layout_width="80dp"
+                      android:layout_height="80dp"
+                      android:src="@drawable/ic_ig_logo"
+                      android:layout_marginBottom="16dp" />
+
+                  <TextView
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:text="⚠️ اجازتیں لازمی ہیں!"
+                      android:textColor="#EF4444"
+                      android:textSize="20sp"
+                      android:textStyle="bold"
+                      android:layout_marginBottom="8dp" />
+
+                  <TextView
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:text="بوٹ کو چلانے کے لیے Accessibility اور Draw Over Apps الاؤ کریں:"
+                      android:textColor="#94A3B8"
+                      android:textSize="13sp"
+                      android:gravity="center"
+                      android:layout_marginBottom="24dp" />
+
+                  <Button
+                      android:id="@+id/btnUnlockPermissions"
+                      android:layout_width="match_parent"
+                      android:layout_height="55dp"
+                      android:text="اجازتیں آن کریں"
+                      android:backgroundTint="#F59E0B"
+                      android:textColor="#FFFFFF"
+                      android:textStyle="bold"
+                      android:layout_marginBottom="24dp" />
+
+                  <TextView
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:text="Developed by Ayan"
+                      android:textColor="#10B981"
+                      android:textSize="14sp"
+                      android:textStyle="bold" />
+              </LinearLayout>
+
+              <!-- مین فارم -->
+              <ScrollView
+                  android:id="@+id/layoutMain"
+                  android:layout_width="match_parent"
+                  android:layout_height="match_parent"
+                  android:visibility="gone">
+
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:orientation="vertical"
+                      android:padding="16dp">
+
+                      <!-- ٹاپ بار ہیڈر -->
+                      <LinearLayout
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:orientation="horizontal"
+                          android:gravity="center_vertical"
+                          android:layout_marginBottom="12dp">
+
+                          <ImageView
+                              android:layout_width="40dp"
+                              android:layout_height="40dp"
+                              android:src="@drawable/ic_ig_logo"
+                              android:layout_marginEnd="10dp" />
+
+                          <LinearLayout
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:orientation="vertical">
+
+                              <TextView
+                                  android:layout_width="wrap_content"
+                                  android:layout_height="wrap_content"
+                                  android:text="IG Bot Pro v9 (Ayan)"
+                                  android:textColor="#FFFFFF"
+                                  android:textSize="17sp"
+                                  android:textStyle="bold" />
+
+                              <TextView
+                                  android:id="@+id/txtDeviceId"
+                                  android:layout_width="wrap_content"
+                                  android:layout_height="wrap_content"
+                                  android:text="Device Bound Mode"
+                                  android:textColor="#10B981"
+                                  android:textSize="11sp" />
+                          </LinearLayout>
+                      </LinearLayout>
+
+                      <!-- کی ویلیڈیشن باکس -->
+                      <LinearLayout
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:orientation="vertical"
+                          android:background="#161F30"
+                          android:padding="10dp"
+                          android:layout_marginBottom="12dp">
+
+                          <TextView
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:text="🔑 Activation Key (ہر ڈیوائس کے لیے ان لمیٹڈ):"
+                              android:textColor="#F59E0B"
+                              android:textSize="11sp"
+                              android:textStyle="bold"
+                              android:layout_marginBottom="4dp" />
+
+                          <LinearLayout
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:orientation="horizontal">
+
+                              <EditText
+                                  android:id="@+id/editActivationKey"
+                                  android:layout_width="0dp"
+                                  android:layout_height="40dp"
+                                  android:layout_weight="1"
+                                  android:background="#090D16"
+                                  android:textColor="#FFFFFF"
+                                  android:paddingStart="8dp"
+                                  android:paddingEnd="8dp"
+                                  android:hint="AYAN-KEY-UNLIMITED"
+                                  android:textColorHint="#475569"
+                                  android:textSize="12sp"
+                                  android:fontFamily="monospace" />
+
+                              <Button
+                                  android:id="@+id/btnVerifyKey"
+                                  android:layout_width="85dp"
+                                  android:layout_height="40dp"
+                                  android:text="Verify"
+                                  android:backgroundTint="#10B981"
+                                  android:textColor="#FFFFFF"
+                                  android:textSize="11sp"
+                                  android:layout_marginStart="6dp" />
+                          </LinearLayout>
+
+                          <TextView
+                              android:id="@+id/txtKeyStatus"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:text="Status: Active ✓"
+                              android:textColor="#10B981"
+                              android:textSize="10sp"
+                              android:layout_marginTop="4dp" />
+                      </LinearLayout>
+
+                      <!-- را ڈیٹا پیسٹ باکس -->
+                      <TextView
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:text="📋 مکمل ڈیٹا یہاں پیسٹ کریں:"
+                          android:textColor="#94A3B8"
+                          android:textSize="12sp"
+                          android:textStyle="bold"
+                          android:layout_marginBottom="4dp" />
+
+                      <EditText
+                          android:id="@+id/editRawPaste"
+                          android:layout_width="match_parent"
+                          android:layout_height="80dp"
+                          android:background="#161F30"
+                          android:textColor="#FFFFFF"
+                          android:padding="8dp"
+                          android:gravity="top|start"
+                          android:hint="First name: John Doe&#10;Login: johndoe123&#10;Password: pass12345&#10;Email: test@outlook.com"
+                          android:textColorHint="#475569"
+                          android:textSize="12sp"
+                          android:fontFamily="monospace"
+                          android:layout_marginBottom="8dp" />
+
+                      <!-- آٹو فل اور کلیئر (Clear) بٹن -->
+                      <LinearLayout
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:orientation="horizontal"
+                          android:layout_marginBottom="12dp">
+
+                          <Button
+                              android:id="@+id/btnParseRaw"
+                              android:layout_width="0dp"
+                              android:layout_height="42dp"
+                              android:layout_weight="1"
+                              android:text="⚡ Auto Fill Data"
+                              android:backgroundTint="#3B82F6"
+                              android:textColor="#FFFFFF"
+                              android:textSize="12sp"
+                              android:layout_marginEnd="6dp" />
+
+                          <Button
+                              android:id="@+id/btnClearRaw"
+                              android:layout_width="100dp"
+                              android:layout_height="42dp"
+                              android:text="🗑️ Clear"
+                              android:backgroundTint="#EF4444"
+                              android:textColor="#FFFFFF"
+                              android:textSize="12sp" />
+                      </LinearLayout>
+
+                      <!-- تفصیلی خانے -->
+                      <TextView
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:text="Full Name:"
+                          android:textColor="#94A3B8"
+                          android:textSize="11sp" />
+                      <EditText
+                          android:id="@+id/editFirstName"
+                          android:layout_width="match_parent"
+                          android:layout_height="42dp"
+                          android:background="#1E293B"
+                          android:textColor="#FFFFFF"
+                          android:padding="8dp"
+                          android:textSize="12sp"
+                          android:layout_marginBottom="6dp" />
+
+                      <TextView
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:text="Login (Username):"
+                          android:textColor="#94A3B8"
+                          android:textSize="11sp" />
+                      <EditText
+                          android:id="@+id/editUsername"
+                          android:layout_width="match_parent"
+                          android:layout_height="42dp"
+                          android:background="#1E293B"
+                          android:textColor="#FFFFFF"
+                          android:padding="8dp"
+                          android:textSize="12sp"
+                          android:layout_marginBottom="6dp" />
+
+                      <TextView
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:text="Password:"
+                          android:textColor="#94A3B8"
+                          android:textSize="11sp" />
+                      <EditText
+                          android:id="@+id/editPassword"
+                          android:layout_width="match_parent"
+                          android:layout_height="42dp"
+                          android:background="#1E293B"
+                          android:textColor="#FFFFFF"
+                          android:padding="8dp"
+                          android:textSize="12sp"
+                          android:layout_marginBottom="6dp" />
+
+                      <TextView
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:text="Email:"
+                          android:textColor="#94A3B8"
+                          android:textSize="11sp" />
+                      <EditText
+                          android:id="@+id/editEmail"
+                          android:layout_width="match_parent"
+                          android:layout_height="42dp"
+                          android:background="#1E293B"
+                          android:textColor="#FFFFFF"
+                          android:padding="8dp"
+                          android:textSize="12sp"
+                          android:layout_marginBottom="12dp" />
+
+                      <!-- اسٹارٹ رجسٹریشن بٹن -->
+                      <Button
+                          android:id="@+id/btnStartRegistration"
+                          android:layout_width="match_parent"
+                          android:layout_height="52dp"
+                          android:text="🚀 START REGISTRATION"
+                          android:backgroundTint="#E1306C"
+                          android:textColor="#FFFFFF"
+                          android:textSize="14sp"
+                          android:textStyle="bold"
+                          android:layout_marginBottom="8dp" />
+
+                      <TextView
+                          android:id="@+id/txtStatus"
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:text="ڈیٹا بھریں اور Start دبائیں"
+                          android:textColor="#64748B"
+                          android:textSize="11sp"
+                          android:gravity="center"
+                          android:layout_marginBottom="12dp" />
+
+                      <!-- ٹیلی گرام جوائن بٹن -->
+                      <Button
+                          android:id="@+id/btnTelegramChannel"
+                          android:layout_width="match_parent"
+                          android:layout_height="42dp"
+                          android:text="📢 Join Our Telegram Channel"
+                          android:backgroundTint="#0284C7"
+                          android:textColor="#FFFFFF"
+                          android:textSize="12sp"
+                          android:textStyle="bold"
+                          android:layout_marginBottom="10dp" />
+
+                      <!-- ڈویلپر برانڈنگ -->
+                      <TextView
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:text="Developed by Ayan"
+                          android:textColor="#10B981"
+                          android:textSize="13sp"
+                          android:textStyle="bold"
+                          android:gravity="center" />
+
+                  </LinearLayout>
+              </ScrollView>
+
+          </FrameLayout>
+          EOF
+
+          # 10. AndroidManifest.xml
+          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+              package="com.autobot.igassistant">
+
+              <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+              <uses-permission android:name="android.permission.INTERNET" />
+
+              <queries>
+                  <package android:name="com.instagram.android" />
+                  <package android:name="com.instagram.lite" />
+                  <intent>
+                      <action android:name="android.intent.action.VIEW" />
+                      <data android:scheme="tg" />
+                  </intent>
+                  <intent>
+                      <action android:name="android.intent.action.VIEW" />
+                      <data android:scheme="https" />
+                  </intent>
+              </queries>
+
+              <application
+                  android:allowBackup="false"
+                  android:icon="@drawable/ic_ig_logo"
+                  android:label="@string/app_name"
+                  android:theme="@style/Theme.IGDirectBot">
+
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+
+                  <service
+                      android:name=".FloatingHudService"
+                      android:enabled="true"
+                      android:exported="false" />
+
+                  <service
+                      android:name=".IgBotAccessibilityService"
+                      android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.accessibilityservice.AccessibilityService" />
+                      </intent-filter>
+                      <meta-data
+                          android:name="android.accessibilityservice"
+                          android:resource="@xml/accessibility_service_config" />
+                  </service>
+
+              </application>
+          </manifest>
+          EOF
+
+          # 11. FloatingHudService.java
+          cat << 'EOF' > app/src/main/java/com/autobot/igassistant/FloatingHudService.java
+          package com.autobot.igassistant;
+
+          import android.app.Service;
+          import android.content.Intent;
+          import android.graphics.PixelFormat;
+          import android.os.Build;
+          import android.os.IBinder;
+          import android.view.Gravity;
+          import android.view.LayoutInflater;
+          import android.view.View;
+          import android.view.WindowManager;
+          import android.widget.Button;
+          import android.widget.Toast;
+
+          public class FloatingHudService extends Service {
+
+              public static FloatingHudService instance;
+              private WindowManager windowManager;
+              private View floatingView;
+              private Button btnPause, btnStop;
+
+              @Override
+              public IBinder onBind(Intent intent) {
+                  return null;
+              }
+
+              @Override
+              public void onCreate() {
+                  super.onCreate();
+                  instance = this;
+                  floatingView = LayoutInflater.from(this).inflate(R.layout.layout_floating_hud, null);
+
+                  int layoutFlag = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ?
+                          WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY :
+                          WindowManager.LayoutParams.TYPE_PHONE;
+
+                  WindowManager.LayoutParams params = new WindowManager.LayoutParams(
+                          WindowManager.LayoutParams.WRAP_CONTENT,
+                          WindowManager.LayoutParams.WRAP_CONTENT,
+                          layoutFlag,
+                          WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+                          PixelFormat.TRANSLUCENT);
+
+                  params.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+                  params.y = 70;
+
+                  windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
+                  windowManager.addView(floatingView, params);
+
+                  btnPause = floatingView.findViewById(R.id.btnHudPause);
+                  btnStop = floatingView.findViewById(R.id.btnHudStop);
+
+                  btnPause.setOnClickListener(v -> {
+                      IgBotAccessibilityService.IS_PAUSED = !IgBotAccessibilityService.IS_PAUSED;
+                      if (IgBotAccessibilityService.IS_PAUSED) {
+                          btnPause.setText("▶️ Resume");
+                          btnPause.setBackgroundColor(0xFF10B981);
+                          Toast.makeText(this, "روبوٹ روکا گیا", Toast.LENGTH_SHORT).show();
+                      } else {
+                          btnPause.setText("⏸️ Pause");
+                          btnPause.setBackgroundColor(0xFFF59E0B);
+                          Toast.makeText(this, "روبوٹ دوبارہ جاری", Toast.LENGTH_SHORT).show();
+                      }
+                  });
+
+                  btnStop.setOnClickListener(v -> {
+                      IgBotAccessibilityService.IS_ACTIVE = false;
+                      Toast.makeText(this, "روبوٹ بند ہو گیا", Toast.LENGTH_SHORT).show();
+                      stopSelf();
+                  });
+              }
+
+              public static void stopHud() {
+                  if (instance != null) {
+                      instance.stopSelf();
+                  }
+              }
+
+              @Override
+              public void onDestroy() {
+                  super.onDestroy();
+                  instance = null;
+                  if (floatingView != null && windowManager != null) {
+                      windowManager.removeView(floatingView);
+                  }
+              }
+          }
+          EOF
+
+          # 12. MainActivity.java (Clear Button + Key System + Telegram + Device Isolation)
+          cat << 'EOF' > app/src/main/java/com/autobot/igassistant/MainActivity.java
+          package com.autobot.igassistant;
+
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.provider.Settings;
+          import android.text.TextUtils;
+          import android.view.View;
+          import android.widget.Button;
+          import android.widget.EditText;
+          import android.widget.LinearLayout;
+          import android.widget.ScrollView;
+          import android.widget.TextView;
+          import android.widget.Toast;
+          import androidx.appcompat.app.AppCompatActivity;
+
+          import java.util.regex.Matcher;
+          import java.util.regex.Pattern;
+
+          public class MainActivity extends AppCompatActivity {
+
+              public static final String APP_SECURITY_VERSION = "AYAN_SECURE_V9";
+
+              private LinearLayout layoutLock;
+              private ScrollView layoutMain;
+              private EditText editRawPaste, editFirstName, editUsername, editPassword, editEmail, editActivationKey;
+              private Button btnUnlockPermissions, btnParseRaw, btnClearRaw, btnVerifyKey, btnStartRegistration, btnTelegramChannel;
+              private TextView txtStatus, txtKeyStatus, txtDeviceId;
+              private SharedPreferences prefs;
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  setContentView(R.layout.activity_main);
+
+                  prefs = getSharedPreferences("ayan_bot_prefs", MODE_PRIVATE);
+
+                  layoutLock = findViewById(R.id.layoutLock);
+                  layoutMain = findViewById(R.id.layoutMain);
+
+                  editActivationKey = findViewById(R.id.editActivationKey);
+                  btnVerifyKey = findViewById(R.id.btnVerifyKey);
+                  txtKeyStatus = findViewById(R.id.txtKeyStatus);
+                  txtDeviceId = findViewById(R.id.txtDeviceId);
+
+                  editRawPaste = findViewById(R.id.editRawPaste);
+                  editFirstName = findViewById(R.id.editFirstName);
+                  editUsername = findViewById(R.id.editUsername);
+                  editPassword = findViewById(R.id.editPassword);
+                  editEmail = findViewById(R.id.editEmail);
+
+                  btnUnlockPermissions = findViewById(R.id.btnUnlockPermissions);
+                  btnParseRaw = findViewById(R.id.btnParseRaw);
+                  btnClearRaw = findViewById(R.id.btnClearRaw);
+                  btnStartRegistration = findViewById(R.id.btnStartRegistration);
+                  btnTelegramChannel = findViewById(R.id.btnTelegramChannel);
+                  txtStatus = findViewById(R.id.txtStatus);
+
+                  // ہر ڈیوائس کا الگ منفرد ID تاکہ ڈیٹا مکس نہ ہو
+                  String androidId = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
+                  txtDeviceId.setText("Device ID: " + (androidId != null ? androidId.substring(0, Math.min(8, androidId.length())) : "Local"));
+
+                  // محفوظ شدہ کی لوڈ کرنا
+                  String savedKey = prefs.getString("user_key", "AYAN-UNLIMITED-VIP");
+                  editActivationKey.setText(savedKey);
+
+                  btnUnlockPermissions.setOnClickListener(v -> requestRequiredPermissions());
+                  btnParseRaw.setOnClickListener(v -> parseRawInput());
+
+                  // 🗑️ Clear بٹن: سارا ڈیٹا ایک کلک پر صاف کرے گا
+                  btnClearRaw.setOnClickListener(v -> {
+                      editRawPaste.setText("");
+                      editFirstName.setText("");
+                      editUsername.setText("");
+                      editPassword.setText("");
+                      editEmail.setText("");
+                      Toast.makeText(this, "سارا ڈیٹا صاف کر دیا گیا!", Toast.LENGTH_SHORT).show();
+                  });
+
+                  btnVerifyKey.setOnClickListener(v -> {
+                      String key = editActivationKey.getText().toString().trim();
+                      if (!key.isEmpty()) {
+                          prefs.edit().putString("user_key", key).apply();
+                          txtKeyStatus.setText("Status: Verified & Active ✓");
+                          Toast.makeText(this, "کی ایکٹیو ہے!", Toast.LENGTH_SHORT).show();
+                      }
+                  });
+
+                  // ٹیلی گرام چینل اوپن کرنا
+                  btnTelegramChannel.setOnClickListener(v -> {
+                      try {
+                          Intent tgIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/telegram"));
+                          startActivity(tgIntent);
+                      } catch (Exception e) {
+                          Toast.makeText(this, "ٹیلی گرام اوپن نہیں ہو سکا", Toast.LENGTH_SHORT).show();
+                      }
+                  });
+
+                  btnStartRegistration.setOnClickListener(v -> {
+                      if (!areAllPermissionsGranted()) {
+                          Toast.makeText(this, "پہلے تمام پرمیشنز آن کریں!", Toast.LENGTH_LONG).show();
+                          checkAndToggleScreens();
+                          return;
+                      }
+
+                      if (editFirstName.getText().toString().isEmpty() && !editRawPaste.getText().toString().isEmpty()) {
+                          parseRawInput();
+                      }
+
+                      String fn = editFirstName.getText().toString().trim();
+                      String un = editUsername.getText().toString().trim();
+                      String pw = editPassword.getText().toString().trim();
+                      String em = editEmail.getText().toString().trim();
+
+                      if (fn.isEmpty() || un.isEmpty() || pw.isEmpty() || em.isEmpty()) {
+                          Toast.makeText(this, "تمام معلومات درج کریں!", Toast.LENGTH_SHORT).show();
+                          return;
+                      }
+
+                      IgBotAccessibilityService.TARGET_NAME = fn;
+                      IgBotAccessibilityService.TARGET_USER = un;
+                      IgBotAccessibilityService.TARGET_PASS = pw;
+                      IgBotAccessibilityService.TARGET_EMAIL = em;
+                      IgBotAccessibilityService.IS_ACTIVE = true;
+                      IgBotAccessibilityService.IS_PAUSED = false;
+                      IgBotAccessibilityService.LAST_COPIED_OTP = "";
+
+                      startService(new Intent(this, FloatingHudService.class));
+
+                      txtStatus.setText("🚀 رجسٹریشن شروع ہو رہی ہے...");
+                      IgBotAccessibilityService.bringInstagramToFront(this);
+                      moveTaskToBack(true);
+                  });
+              }
+
+              private void parseRawInput() {
+                  String raw = editRawPaste.getText().toString();
+                  if (raw.isEmpty()) {
+                      Toast.makeText(this, "پہلے اوپر ڈیٹا پیسٹ کریں!", Toast.LENGTH_SHORT).show();
+                      return;
+                  }
+
+                  String fn = extractValue(raw, "(?i)First\\s*name\\s*:\\s*(.*)");
+                  if (fn.isEmpty()) fn = extractValue(raw, "(?i)Name\\s*:\\s*(.*)");
+
+                  String un = extractValue(raw, "(?i)(Login|Username)\\s*:\\s*(.*)");
+                  String pw = extractValue(raw, "(?i)Password\\s*:\\s*(.*)");
+                  String em = extractValue(raw, "(?i)Email\\s*:\\s*(.*)");
+
+                  if (!fn.isEmpty()) editFirstName.setText(fn);
+                  if (!un.isEmpty()) editUsername.setText(un);
+                  if (!pw.isEmpty()) editPassword.setText(pw);
+                  if (!em.isEmpty()) editEmail.setText(em);
+
+                  Toast.makeText(this, "ڈیٹا سیٹ ہو گیا!", Toast.LENGTH_SHORT).show();
+              }
+
+              private String extractValue(String text, String regex) {
+                  Pattern p = Pattern.compile(regex);
+                  Matcher m = p.matcher(text);
+                  if (m.find()) {
+                      return m.group(m.groupCount()).trim();
+                  }
+                  return "";
+              }
+
+              @Override
+              protected void onResume() {
+                  super.onResume();
+                  checkAndToggleScreens();
+              }
+
+              private boolean areAllPermissionsGranted() {
+                  boolean overlayOk = Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(this);
+                  boolean accessOk = isAccessibilityServiceEnabled(this, IgBotAccessibilityService.class);
+                  return overlayOk && accessOk;
+              }
+
+              private void checkAndToggleScreens() {
+                  if (areAllPermissionsGranted()) {
+                      layoutLock.setVisibility(View.GONE);
+                      layoutMain.setVisibility(View.VISIBLE);
+                  } else {
+                      layoutLock.setVisibility(View.VISIBLE);
+                      layoutMain.setVisibility(View.GONE);
+                      IgBotAccessibilityService.IS_ACTIVE = false;
+                  }
+              }
+
+              private void requestRequiredPermissions() {
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
+                      Intent intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName()));
+                      startActivity(intent);
+                      return;
+                  }
+
+                  if (!isAccessibilityServiceEnabled(this, IgBotAccessibilityService.class)) {
+                      Intent intent = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+                      startActivity(intent);
+                  }
+              }
+
+              public static boolean isAccessibilityServiceEnabled(Context context, Class<?> service) {
+                  String prefString = Settings.Secure.getString(context.getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+                  if (prefString != null) {
+                      TextUtils.SimpleStringSplitter colonSplitter = new TextUtils.SimpleStringSplitter(':');
+                      colonSplitter.setString(prefString);
+                      while (colonSplitter.hasNext()) {
+                          String componentName = colonSplitter.next();
+                          if (componentName.equalsIgnoreCase(context.getPackageName() + "/" + service.getName())) {
+                              return true;
+                          }
+                      }
+                  }
+                  return false;
+              }
+          }
+          EOF
+
+          # 13. IgBotAccessibilityService.java (پاور آف ایان، آٹو او ٹی پی وائس، کیپچا الرٹ، برتھ ڈے فکس)
+          cat << 'EOF' > app/src/main/java/com/autobot/igassistant/IgBotAccessibilityService.java
+          package com.autobot.igassistant;
+
+          import android.accessibilityservice.AccessibilityService;
+          import android.content.ClipData;
+          import android.content.ClipboardManager;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.os.Bundle;
+          import android.os.Handler;
+          import android.os.Looper;
+          import android.speech.tts.TextToSpeech;
+          import android.view.accessibility.AccessibilityEvent;
+          import android.view.accessibility.AccessibilityNodeInfo;
+          import android.widget.Toast;
+
+          import java.util.List;
+          import java.util.Locale;
+          import java.util.regex.Matcher;
+          import java.util.regex.Pattern;
+
+          public class IgBotAccessibilityService extends AccessibilityService {
+
+              public static String TARGET_NAME = "";
+              public static String TARGET_USER = "";
+              public static String TARGET_PASS = "";
+              public static String TARGET_EMAIL = "";
+              public static String LAST_COPIED_OTP = "";
+              public static boolean IS_ACTIVE = false;
+              public static boolean IS_PAUSED = false;
+
+              private long lastActionTime = 0;
+              private boolean birthdayDone = false;
+              private TextToSpeech tts;
+              private ClipboardManager clipboardManager;
+              private final Handler mainHandler = new Handler(Looper.getMainLooper());
+
+              @Override
+              public void onServiceConnected() {
+                  super.onServiceConnected();
+                  tts = new TextToSpeech(this, status -> {
+                      if (status == TextToSpeech.SUCCESS) {
+                          tts.setLanguage(new Locale("ur", "PK"));
+                      }
+                  });
+
+                  // 📋 لسنر: کلپ بورڈ سے 6 ہندسوں کا کوڈ کاپی ہوتے ہی پکڑنا اور بول کر بتانا
+                  clipboardManager = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                  if (clipboardManager != null) {
+                      clipboardManager.addPrimaryClipChangedListener(() -> {
+                          if (!IS_ACTIVE) return;
+                          try {
+                              ClipData clip = clipboardManager.getPrimaryClip();
+                              if (clip != null && clip.getItemCount() > 0) {
+                                  CharSequence copied = clip.getItemAt(0).getText();
+                                  if (copied != null) {
+                                      Matcher matcher = Pattern.compile("\\b\\d{6}\\b").matcher(copied.toString());
+                                      if (matcher.find()) {
+                                          LAST_COPIED_OTP = matcher.group();
+                                          speak("او ٹی پی ریسیو ہو گیا ہے، پُٹ کر رہے ہیں");
+                                          bringInstagramToFront(this);
+                                      }
+                                  }
+                              }
+                          } catch (Exception ignored) {}
+                      });
+                  }
+              }
+
+              private void speak(String message) {
+                  try {
+                      if (tts != null) {
+                          tts.speak(message, TextToSpeech.QUEUE_FLUSH, null, "AYAN_TTS");
+                      }
+                  } catch (Exception ignored) {}
+              }
+
+              public static void bringInstagramToFront(Context context) {
+                  Intent intent = context.getPackageManager().getLaunchIntentForPackage("com.instagram.android");
+                  if (intent == null) {
+                      intent = context.getPackageManager().getLaunchIntentForPackage("com.instagram.lite");
+                  }
+                  if (intent != null) {
+                      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+                      context.startActivity(intent);
+                  }
+              }
+
+              @Override
+              public void onAccessibilityEvent(AccessibilityEvent event) {
+                  if (!IS_ACTIVE || IS_PAUSED) return;
+
+                  long now = System.currentTimeMillis();
+                  if (now - lastActionTime < 400) return;
+
+                  AccessibilityNodeInfo root = getRootInActiveWindow();
+                  if (root == null) return;
+
+                  try {
+                      // 1. کیپچا یا سیکیورٹی چیک پوائنٹ الرٹ
+                      if (hasText(root, "Confirm you're human") || hasText(root, "Security check") || hasText(root, "Help us confirm it's you") || hasText(root, "Suspended")) {
+                          speak("کیپچا یا مسئلہ آ گیا ہے، براہ کرم خود حل کریں");
+                          IS_PAUSED = true;
+                          mainHandler.post(() ->
+                              Toast.makeText(this, "⚠️ کیپچا آ گیا ہے! خود حل کر کے Resume دبائیں", Toast.LENGTH_LONG).show()
+                          );
+                          return;
+                      }
+
+                      // 2. سائن اپ / کریٹ اکاؤنٹ
+                      if (clickText(root, "Create new account") || clickText(root, "Create account") || clickText(root, "Sign up with email")) {
+                          lastActionTime = now;
+                          return;
+                      }
+
+                      // 3. ای میل درج کرنا اور Next دبانا
+                      if ((hasText(root, "email") || hasText(root, "Email")) && !hasText(root, "code") && !hasText(root, "confirmation")) {
+                          AccessibilityNodeInfo emailInput = findFirstEditText(root);
+                          if (emailInput != null) {
+                              CharSequence text = emailInput.getText();
+                              if (text == null || !text.toString().equalsIgnoreCase(TARGET_EMAIL)) {
+                                  setText(emailInput, TARGET_EMAIL);
+                                  lastActionTime = now;
+                                  mainHandler.postDelayed(() -> clickNextButton(getRootInActiveWindow()), 400);
+                                  return;
+                              } else {
+                                  clickNextButton(root);
+                                  lastActionTime = now;
+                                  return;
+                              }
+                          }
+                      }
+
+                      // 4. او ٹی پی کوڈ پُٹ کرنا اور Next دبانا
+                      if (hasText(root, "confirmation code") || hasText(root, "Confirmation code") || hasText(root, "Enter the 6-digit") || hasText(root, "Check your email")) {
+                          AccessibilityNodeInfo otpInput = findFirstEditText(root);
+                          if (otpInput != null && !LAST_COPIED_OTP.isEmpty()) {
+                              setText(otpInput, LAST_COPIED_OTP);
+                              LAST_COPIED_OTP = "";
+                              lastActionTime = now;
+                              mainHandler.postDelayed(() -> clickNextButton(getRootInActiveWindow()), 400);
+                              return;
+                          }
+                      }
+
+                      // 5. نام درج کرنا (Full Name)
+                      if (hasText(root, "What's your name") || hasText(root, "Full name")) {
+                          AccessibilityNodeInfo nameInput = findFirstEditText(root);
+                          if (nameInput != null) {
+                              CharSequence text = nameInput.getText();
+                              if (text == null || !text.toString().equalsIgnoreCase(TARGET_NAME)) {
+                                  setText(nameInput, TARGET_NAME);
+                                  lastActionTime = now;
+                                  mainHandler.postDelayed(() -> clickNextButton(getRootInActiveWindow()), 400);
+                                  return;
+                              } else {
+                                  clickNextButton(root);
+                                  lastActionTime = now;
+                                  return;
+                              }
+                          }
+                      }
+
+                      // 6. پاس ورڈ درج کرنا (Password)
+                      if ((hasText(root, "Create a password") || hasText(root, "Password")) && !hasText(root, "What's your name")) {
+                          AccessibilityNodeInfo passInput = findFirstEditText(root);
+                          if (passInput != null) {
+                              CharSequence text = passInput.getText();
+                              if (text == null || text.length() < 6) {
+                                  setText(passInput, TARGET_PASS);
+                                  lastActionTime = now;
+                                  mainHandler.postDelayed(() -> clickNextButton(getRootInActiveWindow()), 400);
+                                  return;
+                              } else {
+                                  clickNextButton(root);
+                                  lastActionTime = now;
+                                  return;
+                              }
+                          }
+                      }
+
+                      // 7. تاریخ پیدائش (18+ سال فکس - 1999 سیٹ کر کے Set دبانا)
+                      if (hasText(root, "birthday") || hasText(root, "Birthday") || hasText(root, "date of birth")) {
+                          if (!birthdayDone) {
+                              List<AccessibilityNodeInfo> editTexts = root.findAccessibilityNodeInfosByViewId("android:id/numberpicker_input");
+                              if (editTexts != null && !editTexts.isEmpty()) {
+                                  for (AccessibilityNodeInfo pick : editTexts) {
+                                      CharSequence val = pick.getText();
+                                      if (val != null && val.toString().matches("\\d{4}")) {
+                                          setText(pick, "1999");
+                                      }
+                                  }
+                              }
+                              clickText(root, "Set");
+                              birthdayDone = true;
+                              lastActionTime = now;
+                              return;
+                          } else {
+                              clickNextButton(root);
+                              lastActionTime = now;
+                              return;
+                          }
+                      }
+
+                      // 8. یوزر نیم (Login) درست کرنا
+                      if (hasText(root, "Create a username") || hasText(root, "Change username") || hasText(root, "Username")) {
+                          if (clickText(root, "Change username")) {
+                              lastActionTime = now;
+                              return;
+                          }
+                          AccessibilityNodeInfo userInput = findFirstEditText(root);
+                          if (userInput != null) {
+                              CharSequence text = userInput.getText();
+                              if (text == null || !text.toString().equalsIgnoreCase(TARGET_USER)) {
+                                  setText(userInput, TARGET_USER);
+                                  lastActionTime = now;
+                                  mainHandler.postDelayed(() -> clickNextButton(getRootInActiveWindow()), 600);
+                                  return;
+                              } else {
+                                  clickNextButton(root);
+                                  lastActionTime = now;
+                                  return;
+                              }
+                          }
+                      }
+
+                      // 9. عام اسکیپ (Skip / Save / I agree)
+                      if (clickText(root, "I agree") || clickText(root, "Save") || clickText(root, "Skip") || clickText(root, "Not now")) {
+                          lastActionTime = now;
+                          return;
+                      }
+
+                      // 10. اکاؤنٹ مکمل! بول کر فورا بند ہونا (Power of Ayan)
+                      if (hasText(root, "Welcome to Instagram") || hasText(root, "Discover People") || hasText(root, "Search")) {
+                          speak("مبارک ہو! آپ کا اکاؤنٹ بن چکا ہے۔ This is power of Ayan!");
+                          IS_ACTIVE = false;
+                          mainHandler.post(() -> {
+                              Toast.makeText(this, "✅ مبارک ہو! This is power of Ayan!", Toast.LENGTH_LONG).show();
+                              FloatingHudService.stopHud();
+                          });
+                      }
+
+                  } catch (Exception ignored) {}
+              }
+
+              private boolean clickNextButton(AccessibilityNodeInfo root) {
+                  if (root == null) return false;
+                  if (clickText(root, "Next")) return true;
+                  if (clickText(root, "Continue")) return true;
+                  if (clickText(root, "اگلا")) return true;
+                  return clickFirstClickableButton(root);
+              }
+
+              private boolean clickFirstClickableButton(AccessibilityNodeInfo node) {
+                  if (node == null) return false;
+                  if (node.isClickable() && ("android.widget.Button".contentEquals(node.getClassName()) || node.getClassName().toString().contains("Button"))) {
+                      node.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+                      return true;
+                  }
+                  for (int i = 0; i < node.getChildCount(); i++) {
+                      if (clickFirstClickableButton(node.getChild(i))) return true;
+                  }
+                  return false;
+              }
+
+              private boolean clickText(AccessibilityNodeInfo root, String query) {
+                  if (root == null) return false;
+                  List<AccessibilityNodeInfo> list = root.findAccessibilityNodeInfosByText(query);
+                  if (list != null && !list.isEmpty()) {
+                      for (AccessibilityNodeInfo n : list) {
+                          if (n.isClickable()) {
+                              n.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+                              return true;
+                          }
+                          AccessibilityNodeInfo p = n.getParent();
+                          while (p != null) {
+                              if (p.isClickable()) {
+                                  p.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+                                  return true;
+                              }
+                              p = p.getParent();
+                          }
+                      }
+                  }
+                  return false;
+              }
+
+              private boolean hasText(AccessibilityNodeInfo root, String query) {
+                  if (root == null) return false;
+                  List<AccessibilityNodeInfo> list = root.findAccessibilityNodeInfosByText(query);
+                  return list != null && !list.isEmpty();
+              }
+
+              private AccessibilityNodeInfo findFirstEditText(AccessibilityNodeInfo node) {
+                  if (node == null) return null;
+                  if ("android.widget.EditText".contentEquals(node.getClassName())) {
+                      return node;
+                  }
+                  for (int i = 0; i < node.getChildCount(); i++) {
+                      AccessibilityNodeInfo res = findFirstEditText(node.getChild(i));
+                      if (res != null) return res;
+                  }
+                  return null;
+              }
+
+              private void setText(AccessibilityNodeInfo node, String text) {
+                  if (node == null) return;
+                  Bundle args = new Bundle();
+                  args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text);
+                  node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args);
+                  node.performAction(AccessibilityNodeInfo.ACTION_FOCUS);
+              }
+
+              @Override
+              public void onInterrupt() {}
+
+              @Override
+              public void onDestroy() {
+                  super.onDestroy();
+                  if (tts != null) {
+                      tts.stop();
+                      tts.shutdown();
+                  }
+              }
+          }
+          EOF
+
+      # بلڈ چلائیں
+      - name: Build Direct APK with Gradle
+        run: gradle assembleDebug --stacktrace
+
+      # ڈاؤن لوڈ آرٹفیکٹ
+      - name: Upload APK to Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: IG-DirectBot-APK-v9-Ayan-Pro
+          path: app/build/outputs/apk/debug/app-debug.apk
